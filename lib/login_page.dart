@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:odoologin/api_service.dart';
+import 'package:odoologin/config.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -17,25 +19,57 @@ class LoginStateFull extends StatefulWidget {
 }
 
 class _LoginStateFullState extends State<LoginStateFull> {
-  // this is what we can track what the user add the text side
-  final _userEmail = TextEditingController();
-  final _user_Name = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
 
   @override
   void dispose() {
-    _userEmail:
-    dispose();
-    _userEmail:
-    dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
+  Future<void> _login() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      _showSnackBar('Please enter email and password');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final api = ApiService(OdooConfig.baseUrl);
+      final uid = await api.login(OdooConfig.database, email, password);
+
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
+      if (uid != null) {
+        Navigator.pushReplacementNamed(context, '/home', arguments: {'uid': uid, 'email': email});
+      } else {
+        _showSnackBar('Invalid email or password');
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+      _showSnackBar('Login failed: ${e.toString()}');
+    }
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsetsGeometry.all(20),
+            padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,8 +80,8 @@ class _LoginStateFullState extends State<LoginStateFull> {
                   height: 140,
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  "Continue to sig in",
+                const Text(
+                  "Continue to sign in",
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -55,63 +89,55 @@ class _LoginStateFullState extends State<LoginStateFull> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-
-                // TextFormField(
-                //   decoration: InputDecoration(
-                //
-                //     labelText: 'userName',
-                //     prefixIcon: Icon(Icons.verified_user_sharp),
-                //
-                //     border: OutlineInputBorder()
-                //
-                //   ),
-                // ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 TextFormField(
-                  decoration: InputDecoration(
-                    labelText: ("email"),
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: "Email",
                     prefixIcon: Icon(Icons.email),
                     border: OutlineInputBorder(),
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 TextFormField(
-                  decoration: InputDecoration(
-                    labelText: ("enter Password"),
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: "Enter Password",
                     prefixIcon: Icon(Icons.lock),
                     border: OutlineInputBorder(),
-                    suffix: Icon(Icons.remove_red_eye_outlined),
+                    suffixIcon: Icon(Icons.remove_red_eye_outlined),
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   height: 49,
                   child: ElevatedButton(
-                    onPressed: () {},
-                    child: Text(
-                      "login",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 19,
-                        color: Colors.white,
-                      ),
-                    ),
-
+                    onPressed: _isLoading ? null : _login,
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Text(
+                            "Login",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 19,
+                              color: Colors.white,
+                            ),
+                          ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.lightBlue.shade400,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadiusGeometry.circular(20),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                   ),
                 ),
-                // TextButton(
-                //   onPressed: () {
-                //     print("hello there");
-                //   },
-                //   child: Text("hello there"),
-                // ),
               ],
             ),
           ),
