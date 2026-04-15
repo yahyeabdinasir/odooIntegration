@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:odoologin/screens/userScreen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+
     return const HomeSteteFull();
   }
 }
 
 
 class HomeSteteFull extends StatefulWidget {
+
   const HomeSteteFull({super.key});
 
   @override
@@ -18,36 +21,50 @@ class HomeSteteFull extends StatefulWidget {
 }
 
 class _HomeSteteFullState extends State<HomeSteteFull> {
+  int _curentIndex = 0;
   @override
   Widget build(BuildContext context) {
-    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    final uid = args?['uid'];
-    final email = args?['email'] ?? '';
+
+
+    final List<Widget> Screens = [
+      MyHomeUser(),
+
+      Text("hello index 1"),
+      Text("hello index 2"),
+    ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Home')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.check_circle, color: Colors.green, size: 64),
-              const SizedBox(height: 16),
-              Text(
-                'Welcome',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              if (email.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text('Signed in as $email', style: Theme.of(context).textTheme.bodyLarge),
-              ],
-              if (uid != null)
-                Text('User ID: $uid', style: Theme.of(context).textTheme.bodyMedium),
-            ],
-          ),
-        ),
+      appBar: AppBar(title: const Text('Home'),
+      centerTitle: true,
+        backgroundColor: Theme.of(context).primaryColorLight,
       ),
+      body: Screens[_curentIndex],
+
+        bottomNavigationBar: BottomNavigationBar(
+          selectedItemColor: Theme.of(context).colorScheme.onPrimaryContainer,
+          unselectedItemColor: Theme.of(context).colorScheme.inverseSurface,
+          items: <BottomNavigationBarItem>[
+
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: "person"),
+            BottomNavigationBarItem(icon: Icon(Icons.list),label: "list"),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.favorite),
+              label: "favorite",
+            ),
+
+
+
+          ],
+          onTap: (index) {
+            setState(() {
+              _curentIndex = index;
+
+            });
+
+            print(index);
+          },
+          elevation: 0,
+        )
     );
   }
 }

@@ -1,6 +1,12 @@
-/// Odoo server configuration for JSON-RPC.
-/// Update [baseUrl] and [database] to match your Odoo instance.
 class OdooConfig {
-  static const String baseUrl = 'https://odoo-test.meritsoftsolutions.com';
-  static const String database = 'Fuel_Management_System';
+  static const baseUrl = 'https://zamwave.meritsoftsolutions.com';
+  static const database = 'DemoDB';
+  static const _authenticate = '/web/session/authenticate';
+
+  static const String jsonRpcPath = '/jsonrpc';
+
+  //
+  static String get fullEndpoint => "$baseUrl$jsonRpcPath";
+
+  static String get authenticateUrl => "$baseUrl$_authenticate";
 }

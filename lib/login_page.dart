@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:odoologin/api_service.dart';
-import 'package:odoologin/config.dart';
+import 'config.dart';
+
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -22,6 +23,7 @@ class _LoginStateFullState extends State<LoginStateFull> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool obscureText = false ;
 
   @override
   void dispose() {
@@ -42,7 +44,7 @@ class _LoginStateFullState extends State<LoginStateFull> {
     setState(() => _isLoading = true);
 
     try {
-      final api = ApiService(OdooConfig.baseUrl);
+      final api = ApiService(fullEndpoint);
       final uid = await api.login(OdooConfig.database, email, password);
 
       if (!mounted) return;
@@ -102,12 +104,26 @@ class _LoginStateFullState extends State<LoginStateFull> {
                 const SizedBox(height: 20),
                 TextFormField(
                   controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
+                  obscureText: obscureText,
+
+
+
+                  decoration: InputDecoration(
                     labelText: "Enter Password",
-                    prefixIcon: Icon(Icons.lock),
-                    border: OutlineInputBorder(),
-                    suffixIcon: Icon(Icons.remove_red_eye_outlined),
+                    prefixIcon: const Icon(Icons.lock),
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            obscureText = !obscureText;
+                          });
+                        },
+                        icon:  Icon(
+                            obscureText ? Icons.visibility : Icons.visibility_off
+
+
+
+                        ))
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -139,10 +155,15 @@ class _LoginStateFullState extends State<LoginStateFull> {
                   ),
                 ),
               ],
+
             ),
+
           ),
+
         ),
+
       ),
+
     );
   }
 }

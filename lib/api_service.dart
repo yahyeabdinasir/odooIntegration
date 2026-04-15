@@ -1,33 +1,61 @@
-import 'package:dio/dio.dart';
-import 'package:cookie_jar/cookie_jar.dart';
-import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:odoologin/config.dart';
 
 class ApiService {
-  late Dio dio;
-  late CookieJar cookieJar;
+  int? _userid;
 
-  ApiService(String baseUrl) {
-    cookieJar = CookieJar();
-    dio = Dio(BaseOptions(baseUrl: baseUrl));
-    dio.interceptors.add(CookieManager(cookieJar));
-  }
+  String? _Username;
+  String? SessionId;
+
+
+  final Uri jsonRpcUri;
+  ApiService(this.jsonRpcUri);
+
+  int? get UserId => _userid;
+
+  String? get UserName => _Username;
+
+  bool get IsAuthenticate => _userid != null;
+
+ 
 
   Future<int?> login(String db, String email, String password) async {
-    final response = await dio.post('/jsonrpc', data: {
-      "jsonrpc": "2.0",
-      "method": "call",
-      "params": {
-        "service": "common",
-        "method": "login",
-        "args": [db, email, password]
-      },
-      "id": 1
-    });
+    try {
+      final response = await http.post(
+        Uri.parse(OdooConfig.jsonRpcPath),
+        headers: {"Content-Type": 'application/json'},
+        body: jsonEncode({
+          'jsonrpc': "2.0",
+          "method": "call",
+          "params": {
+            "service": "common",
+            "method": "login",
+            "args": [db, email, password],
+          },
+        }),
+      );
 
-    final result = response.data["result"];
-    if (result != null && result != false) {
-      return result as int; // uid
+      print("response status Code ${response.statusCode} ");
+      print("response body ${response.body}");
+
+      if (response.statusCode == 200) {
+        final decodedResults = jsonDecode(response.body);
+        print("this is the results $decodedResults");
+
+        final result = decodedResults["result"];
+        if (result != null && result != false) {
+          _userid =  result as int; // uid
+          return _userid ;
+        }
+
+        return null;
+      }
+    } catch (e) {
+      print("something went wrong  ${e}");
+
     }
+
     return null;
   }
 }
